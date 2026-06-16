@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Dashboard</title>
+    <meta name="description" content="A premium, interactive dashboard to browse, search, and share the latest Google Cloud BigQuery release notes.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Background Blur Decorative Gradients -->
+    <div class="gradient-bg">
+        <div class="gradient-sphere sphere-1"></div>
+        <div class="gradient-sphere sphere-2"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand-container">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#blue-gradient)" />
+                        <path d="M2 17L12 22L22 17M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="blue-gradient" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#4285F4" />
+                                <stop offset="1" stop-color="#34A853" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="title-meta">
+                    <h1 id="app-title">BigQuery Release Notes</h1>
+                    <p class="subtitle">Stay updated with the latest Google Cloud BigQuery features, deprecations, and improvements.</p>
+                </div>
+            </div>
+            
+            <!-- Controls (Refresh & Status) -->
+            <div class="header-actions">
+                <span id="status-badge" class="badge">Checking status...</span>
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Bar -->
+        <section class="stats-bar">
+            <div class="stat-card">
+                <span class="stat-label">Last Checked</span>
+                <span id="last-updated-time" class="stat-val">—</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Total Notes</span>
+                <span id="total-notes-count" class="stat-val">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Source</span>
+                <span id="feed-source-type" class="stat-val">—</span>
+            </div>
+        </section>
+
+        <!-- Search and Filter Tools -->
+        <section class="filter-section">
+            <div class="search-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="search-input" placeholder="Search release notes by keywords (e.g., 'pricing', 'optimization', 'SQL')..." autocomplete="off">
+            </div>
+            <div class="filter-wrapper">
+                <button id="clear-search-btn" class="btn btn-secondary" style="display: none;">Clear Search</button>
+            </div>
+        </section>
+
+        <!-- Category Filters -->
+        <div id="category-filters" class="category-filters">
+            <button class="filter-pill active" data-category="All">All Updates</button>
+            <button class="filter-pill" data-category="Feature">Features</button>
+            <button class="filter-pill" data-category="Change">Changes</button>
+            <button class="filter-pill" data-category="Issue">Issues</button>
+            <button class="filter-pill" data-category="Breaking">Breaking</button>
+            <button class="filter-pill" data-category="Announcement">Announcements</button>
+        </div>
+
+        <!-- Main Feed Content -->
+        <main class="main-content">
+            <!-- Loading State -->
+            <div id="loading-state" class="state-container">
+                <div class="spinner"></div>
+                <p>Fetching the latest release notes...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="state-container hidden">
+                <div class="error-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </div>
+                <h3>Failed to load release notes</h3>
+                <p id="error-message">Unknown error occurred.</p>
+                <button id="retry-btn" class="btn btn-accent">Retry Fetch</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="state-container hidden">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                        <line x1="8" y1="21" x2="16" y2="21" />
+                        <line x1="12" y1="17" x2="12" y2="21" />
+                    </svg>
+                </div>
+                <h3>No release notes match your criteria</h3>
+                <p>Try searching for a different keyword or category.</p>
+            </div>
+
+            <!-- Release Notes List -->
+            <div id="notes-feed" class="notes-feed hidden">
+                <!-- Javascript will inject article cards here -->
+            </div>
+        </main>
+
+        <!-- Tweet Customization Modal (Sleek Dual Pane Layout) -->
+        <div id="tweet-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <button id="close-modal-btn" class="modal-close-btn">&times;</button>
+                
+                <div class="modal-layout">
+                    <!-- Composer Left Side -->
+                    <div class="modal-composer">
+                        <h2 class="modal-title">Share to X (Twitter)</h2>
+                        <p class="modal-subtitle">Customize your update text before tweeting:</p>
+                        <textarea id="tweet-textarea" maxlength="280"></textarea>
+                        <div class="tweet-footer">
+                            <span id="char-counter" class="char-counter">280</span>
+                            <button id="send-tweet-btn" class="btn btn-primary">
+                                <svg viewBox="0 0 24 24" fill="currentColor" class="tweet-svg">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                                </svg>
+                                Tweet Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview Right Side -->
+                    <div class="modal-preview">
+                        <h3 class="preview-header-title">Live Preview</h3>
+                        <div class="x-card">
+                            <!-- X Post Header -->
+                            <div class="x-post-header">
+                                <div class="x-avatar">
+                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="12" cy="12" r="12" fill="#4285F4"/>
+                                        <path d="M6 10L12 6L18 10V14L12 18L6 14V10Z" fill="white"/>
+                                    </svg>
+                                </div>
+                                <div class="x-user-info">
+                                    <div class="x-name-group">
+                                        <span class="x-display-name">GCP Release Monitor</span>
+                                        <span class="x-badge" title="Verified bot">
+                                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                                            </svg>
+                                        </span>
+                                    </div>
+                                    <span class="x-username">@GCPReleaseBot &bull; Just now</span>
+                                </div>
+                            </div>
+                            
+                            <!-- X Post Content -->
+                            <div class="x-post-body">
+                                <p id="x-preview-text"></p>
+                            </div>
+                            
+                            <!-- X Post Attachment / Link Preview -->
+                            <div class="x-link-card">
+                                <div class="x-link-image">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                                        <line x1="8" y1="21" x2="16" y2="21" />
+                                        <line x1="12" y1="17" x2="12" y2="21" />
+                                        <path d="M12 7v6M9 10l3-3 3 3" />
+                                    </svg>
+                                </div>
+                                <div class="x-link-details">
+                                    <span class="x-link-domain">cloud.google.com</span>
+                                    <span id="x-link-title-val" class="x-link-title">BigQuery Release Notes | Google Cloud</span>
+                                    <span class="x-link-desc">Stay updated on new features, bug fixes, and deprecations in Google Cloud's enterprise data warehouse.</span>
+                                </div>
+                            </div>
+                            
+                            <!-- X Post Footer -->
+                            <div class="x-post-footer">
+                                <div class="x-footer-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                    <span>0</span>
+                                </div>
+                                <div class="x-footer-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                                    <span>0</span>
+                                </div>
+                                <div class="x-footer-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                    <span>0</span>
+                                </div>
+                                <div class="x-footer-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+                                    <span>0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Viewer &bull; Built with Flask & Vanilla Tech Stack</p>
+            <p class="copyright">&copy; 2026 Dashboard. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
